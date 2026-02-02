@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f3ea;
+  --foreground: #0b0e10;
+  --card: #fffaf0;
+  --ink-muted: #4b4f56;
+  --accent: #e36b2c;
+  --accent-soft: #ffd7c2;
+  --grid: rgba(11, 14, 16, 0.08);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-plex-mono);
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(
+      900px 600px at 10% -10%,
+      #fff1d6 0%,
+      transparent 60%
+    ),
+    radial-gradient(700px 460px at 90% 10%, #ffe6db 0%, transparent 60%),
+    var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-display), "Segoe UI", sans-serif;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slowFloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+.fade-up {
+  animation: fadeUp 700ms ease-out both;
+}
+
+.float-slow {
+  animation: slowFloat 5s ease-in-out infinite alternate;
 }

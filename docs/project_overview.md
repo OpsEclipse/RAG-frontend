@@ -15,14 +15,13 @@ Build a Next.js front-end for the RAG ingestion pipeline that lets users upload 
 ## Functional Requirements
 - Drag-and-drop file upload (PDF, CSV, JSON, DOCX, TXT).
 - Standard file picker as fallback.
-- Select Pinecone namespace (projects, experience, personal, education, about_rag).
+- Select Pinecone namespace (personal_life, professional_life, about_rag) or routing mode.
 - Select Pinecone index.
 - Provide optional metadata as JSON string.
-- Optional routing hint.
 - Submit multipart/form-data to `POST /v1/ingest`.
-- Display returned `job_id`, status, and received_count.
-- Poll `GET /v1/ingest/{job_id}` for job status.
-- Show job states: queued, processing, completed, failed.
+- Display returned jobs + received_count.
+- Poll `GET /v1/ingest/{job_id}` per file for job status.
+- Show job states returned by the API.
 - Allow entering a job_id to check status later.
 
 ## Non-Functional Requirements
@@ -37,44 +36,42 @@ Build a Next.js front-end for the RAG ingestion pipeline that lets users upload 
   - Namespace dropdown.
   - Index dropdown or text input (config-driven).
   - Metadata JSON textarea (optional).
-  - Routing hint text input (optional).
   - Submit button + loading state.
 - Status panel:
-  - Show last submission details.
-  - Job status polling results.
+  - Show per-file job status list.
   - Manual job_id lookup.
 
 ## API Integration
 ### POST /v1/ingest
 - Content-Type: multipart/form-data
 - Fields:
-  - file (binary)
-  - namespace (string, required)
+  - file (binary, repeated per file)
+  - namespace (string, required when routing_mode=manual)
   - index (string, required)
   - metadata_json (string, optional)
-  - routing_hint (string, optional)
+  - routing_mode (string, optional)
+- Routing mode values: auto, manual, per_chunk. Manual uses namespace for routing.
 - Success: 202 Accepted
 
 ### GET /v1/ingest/{job_id}
 - Response: IngestJobRecord
-- Status values: queued, processing, completed, failed
+- Status values: can be any string returned by the API.
 
 ## Data Model (Client)
 - `IngestRequest`:
-  - file: File
-  - namespace: string
+  - file: File[]
+  - namespace?: string
   - index: string
   - metadata_json?: string
-  - routing_hint?: string
+  - routing_mode?: string
 - `IngestAccepted`:
-  - job_id: string
-  - status: "queued"
+  - jobs: { job_id: string; filename: string; status: string }[]
   - received_count: number
 - `IngestJobRecord`:
   - job_id: string
   - filename: string
   - content_type?: string | null
-  - status: "queued" | "processing" | "completed" | "failed"
+  - status: string
   - metadata?: Record<string, unknown>
 
 ## Configuration
